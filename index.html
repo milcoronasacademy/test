@@ -128,21 +128,32 @@
 
   canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
-  /* ---------- INTRO ---------- */
-  .flash{position:absolute;inset:0;pointer-events:none;opacity:0;
-    background:radial-gradient(circle at 50% 42%, rgba(200,255,150,.55), rgba(80,220,20,.15) 30%, transparent 60%)}
-  .seed{position:absolute;left:50%;top:42%;width:6px;height:6px;border-radius:50%;background:#eaffd8;
-    transform:translate(-50%,-50%);box-shadow:0 0 12px #fff,0 0 30px var(--g),0 0 60px var(--g);
-    animation:seed 1.6s ease-in forwards}
-
-  .crown-wrap,.title-wrap{opacity:0}
-  body.lit .crown-wrap{opacity:1;transition:opacity 1.4s ease}
-  body.lit .flash{animation:flash 1.6s ease-out forwards}
-  body.lit .crown{animation:emerge 2s cubic-bezier(.2,.8,.2,1) both}
-  body.titled .title-wrap{opacity:1}
+  /* ---------- ENTRADA SUAVE ---------- */
+  .scene{animation:sceneIn .9s ease-out both}
+  .crown-wrap{opacity:0;translate:0 18px;scale:.94;
+    transition:opacity 1.1s ease, translate 1.4s cubic-bezier(.2,.8,.2,1), scale 1.4s cubic-bezier(.2,.8,.2,1)}
+  .title-wrap{opacity:0;translate:0 12px;
+    transition:opacity 1.1s ease, translate 1.3s cubic-bezier(.2,.8,.2,1)}
+  body.lit .crown-wrap{opacity:1;translate:0 0;scale:1}
+  body.titled .title-wrap{opacity:1;translate:0 0}
   body.titled .title{clip-path:inset(0 0 0 0)}
+  .title{transition:clip-path 1.3s cubic-bezier(.65,0,.25,1)}
   body.ready .loader, body.ready .hint, body.ready .corner{opacity:1}
   body.scrolled .hint{opacity:0}
+  @keyframes sceneIn{from{opacity:0}to{opacity:1}}
+
+  /* ---------- 100% → "MUY PRONTO" ---------- */
+  .status{position:relative;height:24px;width:100%;display:flex;justify-content:center}
+  .status .readout{position:absolute;top:0;transition:opacity .5s, filter .5s}
+  .soon{position:absolute;top:-4px;white-space:nowrap;opacity:0;transition:opacity .4s;
+    font-size:clamp(15px,2.2vw,20px);letter-spacing:.42em;padding-left:.42em;font-weight:600;color:#b6ff7a;
+    text-shadow:0 0 6px rgba(125,255,42,.9), 0 0 18px rgba(125,255,42,.5)}
+  .soon::after{content:"_";margin-left:.1em;animation:blink 1s steps(1) infinite}
+  body.done .readout{opacity:0;filter:blur(4px)}
+  body.done .soon{opacity:1}
+  body.done .fill{animation:full 1.2s ease-out}
+  body.done .spark, body.done .scanner{opacity:0;transition:opacity .6s}
+  @keyframes full{0%{filter:brightness(3)}100%{filter:brightness(1)}}
 
   @keyframes breathe{0%,100%{opacity:.8;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
   @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
@@ -152,18 +163,12 @@
   @keyframes scan{0%{left:-40px}100%{left:100%}}
   @keyframes blink{0%,60%{opacity:1}61%,100%{opacity:.15}}
   @keyframes drip{0%{top:-40%}100%{top:110%}}
-  @keyframes seed{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}60%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(6)}}
-  @keyframes flash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
-  @keyframes emerge{0%{filter:url(#k) blur(24px) brightness(3)}100%{filter:url(#k) blur(0) brightness(1)}}
 
   /* imágenes ya recortadas con transparencia real (más ligero que el filtro SVG) */
   html.keyed .crown, html.keyed .title{filter:none}
   html.keyed .title-glow{filter:blur(14px)}
-  html.keyed body.lit .crown{animation-name:emerge2}
-  @keyframes emerge2{0%{filter:blur(24px) brightness(3)}100%{filter:blur(0) brightness(1)}}
 
-  /* ---------- CELULAR: sin scroll, logo más pequeño, intro de película ---------- */
-  .curtain,.bars{display:none}
+  /* ---------- CELULAR: sin scroll, logo más pequeño ---------- */
   html.m, html.m body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none}
   html.m body{position:fixed;inset:0;cursor:auto}
   html.m .crown-wrap{width:min(50vw,230px)}
@@ -172,20 +177,6 @@
   html.m .hint, html.m .bg-light, html.m .title-glow{display:none}
   html.m .grain, html.m .bg-rays, html.m .bg-glow{animation:none}
   html.m .crown-aura{filter:none}
-  html.m .scene > [class^="bg-"]{opacity:0;transition:opacity 3.2s ease-in .5s}
-  html.m.dawn .scene > [class^="bg-"]{opacity:1}
-  html.m .bg-rings{transition:opacity 3.2s ease-in .5s}
-  html.m .seed{animation:seed 1.6s ease-in 2.2s both}
-  html.m .curtain{display:block;position:absolute;inset:0;background:#000;z-index:30;pointer-events:none;
-    animation:filmIn 3.4s ease-in .3s both}
-  html.m .bars{display:block;position:absolute;left:0;right:0;height:13vh;background:#000;z-index:31;pointer-events:none;
-    transition:transform 1.6s cubic-bezier(.7,0,.2,1)}
-  html.m .bars.top{top:0} html.m .bars.bot{bottom:0}
-  html.m body.titled .bars.top{transform:translateY(-100%)}
-  html.m body.titled .bars.bot{transform:translateY(100%)}
-  @keyframes filmIn{
-    0%{opacity:1} 18%{opacity:.92} 20%{opacity:1} 34%{opacity:.75} 36%{opacity:.9}
-    50%{opacity:.6} 52%{opacity:.72} 70%{opacity:.35} 72%{opacity:.5} 100%{opacity:0}}
   @media (prefers-reduced-motion:reduce){
     .bg-rays,.grain,.bg-glow,.title::after{animation:none}
   }
@@ -209,9 +200,6 @@
     <div class="bg-grid"></div>
     <div class="bg-light" id="light"></div>
 
-    <div class="flash"></div>
-    <div class="seed"></div>
-
     <div class="stack">
       <div class="crown-wrap" id="crownWrap" aria-label="Thousand Crowns" role="img">
         <div class="crown-aura" id="aura"></div>
@@ -225,13 +213,16 @@
 
     <canvas id="fx"></canvas>
 
-    <div class="loader" aria-hidden="true">
+    <div class="loader">
       <div class="track">
         <div class="fill" id="fill"></div>
         <div class="scanner"></div>
         <div class="spark" id="spark"></div>
       </div>
-      <div class="readout"><span class="dot"></span><span class="pct" id="pct">00.0</span><span>%</span></div>
+      <div class="status">
+        <div class="readout"><span class="dot"></span><span class="pct" id="pct">00.0</span><span>%</span></div>
+        <div class="soon" id="soon"></div>
+      </div>
     </div>
     <div class="hint" aria-hidden="true"></div>
 
@@ -240,8 +231,6 @@
     <div class="grain"></div>
     <div class="scan"></div>
     <div class="vignette"></div>
-    <div class="curtain"></div>
-    <div class="bars top"></div><div class="bars bot"></div>
   </div>
 
 <script>
@@ -258,7 +247,7 @@
   const cv = document.getElementById('fx');
   const ctx = cv.getContext('2d');
   const M = root.classList.contains('m');          // celular
-  const T = M ? {lit:3300, titled:4500, ready:5500} : {lit:1100, titled:2300, ready:3300};
+  const T = {lit:120, titled:420, ready:800};
   const SPIN = M ? 16 : 34;                          // grados por segundo
   let keyed = false;
 
@@ -291,7 +280,6 @@
   });
 
   /* ---------- Intro ---------- */
-  if (M) requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('dawn')));
   setTimeout(() => body.classList.add('lit'), T.lit);
   setTimeout(() => body.classList.add('titled'), T.titled);
   setTimeout(() => body.classList.add('ready'), T.ready);
@@ -348,11 +336,32 @@
     body.animate([{filter:'brightness(1.6)'},{filter:'brightness(1)'}], {duration:500, easing:'ease-out'});
   });
 
-  /* ---------- Progreso infinito (nunca llega a 100) ---------- */
-  let prog = parseFloat(localStorage.getItem('tc_p') || '0');
-  if (!(prog >= 0 && prog < 99.9)) prog = 0;
-  prog = Math.max(prog * .6, 0); // al volver, retrocede un poco y sigue "cargando"
-  let stallUntil = 0, rate = .05, glitchUntil = 0, saveAt = 0;
+  /* ---------- Carga 0 → 100 %, luego "MUY PRONTO" ---------- */
+  const DUR = 7000;                       // duración de la carga (ms)
+  const soonEl = document.getElementById('soon');
+  let prog = 0, loadStart = 0, nextTick = 0, finished = false;
+  const ease = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
+  const GLYPHS = '!<>-_\\/[]{}=+*^?#$%&01ABCDEFXZ';
+  function scramble(el, text, dur){
+    const t0 = performance.now();
+    const at = [...text].map((c, i) => dur * (.25 + .75 * i / text.length) * (.7 + Math.random() * .3));
+    (function step(now){
+      const e = now - t0; let done = true;
+      el.textContent = [...text].map((c, i) => {
+        if (c === ' ' || e >= at[i]) return c;
+        done = false; return GLYPHS[(Math.random() * GLYPHS.length) | 0];
+      }).join('');
+      if (!done) requestAnimationFrame(step);
+    })(t0);
+  }
+  function finish(){
+    finished = true;
+    body.classList.add('done');
+    scramble(soonEl, 'MUY PRONTO', 1500);
+    (function glitch(){                    // pequeño "glitch" de vez en cuando
+      setTimeout(() => { scramble(soonEl, 'MUY PRONTO', 450); glitch(); }, 5000 + Math.random() * 4000);
+    })();
+  }
 
   /* ---------- Bucle ---------- */
   let angle = 0, intensity = 1, last = performance.now();
@@ -420,20 +429,17 @@
     ctx.globalAlpha = 1;
 
     // progreso
-    if (body.classList.contains('ready')){
-      if (now > stallUntil){
-        prog += (99.9 - prog) * rate * dt * (.4 + Math.random());
-        if (Math.random() < dt * .35){ stallUntil = now + 900 + Math.random()*3500; rate = .015 + Math.random()*.06; }
-        if (Math.random() < dt * .08) prog += Math.random() * 4 * (1 - prog/100);
+    if (!finished && body.classList.contains('ready')){
+      if (!loadStart) loadStart = now;
+      if (now >= nextTick){
+        const k = Math.min(1, (now - loadStart) / DUR);
+        prog = 100 * ease(k);
+        nextTick = now + 40 + Math.random() * 260;   // avanza a saltitos, como carga real
+        fill.style.width = prog + '%';
+        spark.style.left = prog + '%';
+        pctEl.textContent = prog >= 100 ? '100' : prog.toFixed(1).padStart(4, '0');
+        if (k >= 1) finish();
       }
-      prog = Math.min(prog, 99.9);
-      if (Math.random() < dt * .12) glitchUntil = now + 160;
-      fill.style.width = prog + '%';
-      spark.style.left = prog + '%';
-      pctEl.textContent = now < glitchUntil
-        ? (Math.random()*99).toFixed(1).padStart(4,'0')
-        : prog.toFixed(1).padStart(4,'0');
-      if (now > saveAt){ localStorage.setItem('tc_p', prog.toFixed(2)); saveAt = now + 1000; }
     }
 
     requestAnimationFrame(frame);
